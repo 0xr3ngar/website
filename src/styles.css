@@ -58,6 +58,7 @@ body {
   font-family: var(--font);
   background: var(--bg);
   min-height: 100vh;
+  min-height: 100dvh;
   color: var(--ink);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
@@ -73,18 +74,14 @@ body {
   outline-offset: 3px;
 }
 
+/* No visible scrollbars anywhere. Scrolling still works as normal, and
+   posts show the crimson progress line at the top instead. */
+* {
+  scrollbar-width: none;
+}
+
 ::-webkit-scrollbar {
-  width: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #232327;
-  border-radius: 8px;
-  border: 2px solid var(--bg);
+  display: none;
 }
 
 /* ── Ambient glow — the only background effect ─────────────── */
@@ -101,22 +98,28 @@ body {
 
 /* ── Statement (home) ──────────────────────────────────────── */
 
+/* The home page is exactly one screen tall and must never scroll.
+   Every vertical size below is capped by the window height (vh). */
 .statement {
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   padding: clamp(1.5rem, 4vw, 3.5rem);
+  padding-block: min(clamp(1.5rem, 4vw, 3.5rem), 8vh);
   position: relative;
   z-index: 10;
 }
 
-.statement-body {
-  margin-top: 22vh;
+/* Empty gap above the name. It is the first thing to shrink when the
+   window is short. */
+.statement::before {
+  content: '';
+  flex: 0 1 22vh;
 }
 
 .statement-name {
-  font-size: clamp(3rem, 8.5vw, 7rem);
+  font-size: clamp(3rem, min(8.5vw, 17vh), 7rem);
   font-weight: 300;
   line-height: 1.02;
   letter-spacing: -0.015em;
@@ -143,7 +146,7 @@ body {
   margin-top: auto;
   display: flex;
   gap: 2.25rem;
-  padding-top: 3rem;
+  padding-top: 1.5rem;
 }
 
 .statement-link {
@@ -441,20 +444,6 @@ body:has(.writings) {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #232327 transparent;
-}
-
-.writings-list::-webkit-scrollbar {
-  width: 4px;
-}
-
-.writings-list::-webkit-scrollbar-thumb {
-  background: #232327;
-}
-
-.writings-list::-webkit-scrollbar-track {
-  background: transparent;
 }
 
 .entry {
@@ -783,6 +772,22 @@ body:has(.writings) {
 }
 
 @media (max-width: 600px) {
+  /* Phone home page: the name, tagline and links sit together as one block
+     at the bottom of the screen, with a bigger name. */
+  .statement::before {
+    flex: 1 1 0;
+  }
+
+  .statement-name {
+    font-size: clamp(3rem, min(18.5vw, 17vh), 7rem);
+  }
+
+  .statement-links {
+    margin-top: 0;
+    padding-top: 2.25rem;
+    padding-bottom: 1rem;
+  }
+
   .center-screen {
     padding: 2rem 1.25rem;
   }
@@ -822,6 +827,24 @@ body:has(.writings) {
 
   .page-nav-link {
     font-size: 0.85rem;
+  }
+}
+
+/* Very short windows (a phone held sideways): tighten the home page so it
+   still fits on one screen. */
+@media (max-height: 420px) {
+  .statement-name {
+    font-size: clamp(2.25rem, 17vh, 7rem);
+  }
+
+  .statement-line {
+    margin-top: 0.75rem;
+    max-width: none;
+    font-size: 1.1rem;
+  }
+
+  .statement-links {
+    padding-top: 1rem;
   }
 }
 
