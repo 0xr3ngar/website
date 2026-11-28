@@ -35,12 +35,6 @@ const CORPUS: EggEntry[] = [
         keywords: ['trust', 'grep', 'verify', 'security', 'vuln'],
     },
     {
-        path: 'writings/two-modern-day-gospels.md',
-        loc: '1',
-        content: 'Two rival gospels vie for the souls of modern young men, when only the light can save them.',
-        keywords: ['gospel', 'gospels', 'cross', 'church', 'souls'],
-    },
-    {
         path: 'etc/motd',
         loc: '1',
         content: 'be curious. it rarely bites.',
