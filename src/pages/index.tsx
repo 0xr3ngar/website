@@ -1,6 +1,7 @@
-import { Link } from 'waku';
+import { PageLink } from '../components/PageLink';
 import { SEO } from '../components/SEO';
 import { Statement } from '../components/Statement';
+import { GitHubMark } from '../icons/GitHubMark';
 import { BASE_URL } from '../lib/seo';
 
 export default async function HomePage() {
@@ -13,21 +14,24 @@ export default async function HomePage() {
                 ogType="website"
             />
 
-            <main className="statement">
-                <Statement />
-                <nav className="statement-links" aria-label="Site">
-                    <Link to="/blog" className="statement-link">
-                        blog <span className="statement-arrow">→</span>
-                    </Link>
-                    <a
-                        href="https://github.com/0xr3ngar"
-                        className="statement-link"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        github <span className="statement-arrow">↗</span>
-                    </a>
-                </nav>
+            <main className="screen">
+                <div className="plate" data-haze="home">
+                    <Statement />
+                    <nav className="plate-links" aria-label="Site">
+                        <a
+                            href="https://github.com/0xr3ngar"
+                            className="plate-icon"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label="GitHub"
+                        >
+                            <GitHubMark />
+                        </a>
+                        <PageLink to="/blog" className="plate-link">
+                            blog <span className="arrow">→</span>
+                        </PageLink>
+                    </nav>
+                </div>
             </main>
         </>
     );
