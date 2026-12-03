@@ -1,23 +1,13 @@
-'use client';
-
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 interface PageNavProps {
     children: ReactNode;
 }
 
+/** The cream bar at the top of the blog pages. The halftone background is solid behind it. */
 export function PageNav({ children }: PageNavProps) {
-    const [scrolled, setScrolled] = useState(false);
-
-    useEffect(() => {
-        const onScroll = () => setScrolled(window.scrollY > 48);
-        onScroll();
-        window.addEventListener('scroll', onScroll, { passive: true });
-        return () => window.removeEventListener('scroll', onScroll);
-    }, []);
-
     return (
-        <nav className={`page-nav${scrolled ? ' scrolled' : ''}`}>
+        <nav className="masthead" data-haze="strip">
             {children}
         </nav>
     );

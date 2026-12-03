@@ -1,4 +1,4 @@
-import { Link } from 'waku';
+import { PageLink } from '../components/PageLink';
 import { SEO } from '../components/SEO';
 
 export default function NotFoundPage() {
@@ -10,20 +10,22 @@ export default function NotFoundPage() {
                 url="/404"
                 noIndex={true}
             />
-            <div className="center-screen">
-                <div className="nf">
-                    <div className="nf-code">404<span className="nf-dot">.</span></div>
-                    <p className="nf-label">page not found</p>
-                    <p className="nf-text">
-                        The path you followed does not lead here.<br />
-                        Perhaps it never existed, or it has already passed on.
+            <main className="screen">
+                <div className="plate" data-haze="home">
+                    <h1 className="name name-404">404</h1>
+                    <p className="tagline">
+                        The path you followed does not lead here. Perhaps it never existed, or it has already passed on.
                     </p>
-                    <nav className="links nf-links">
-                        <Link to="/" className="link">home</Link>
-                        <Link to="/blog" className="link">blog</Link>
+                    <nav className="plate-links" aria-label="Site">
+                        <PageLink to="/" className="plate-link">
+                            home <span className="arrow">→</span>
+                        </PageLink>
+                        <PageLink to="/blog" className="plate-link">
+                            blog <span className="arrow">→</span>
+                        </PageLink>
                     </nav>
                 </div>
-            </div>
+            </main>
         </>
     );
 }

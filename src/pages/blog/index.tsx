@@ -1,8 +1,6 @@
-import { Link } from 'waku';
-import { PageNav } from '../../components/PageNav';
+import { PageLink } from '../../components/PageLink';
 import { getAllPosts } from '../../lib/posts';
 import { SEO } from '../../components/SEO';
-import { Reveal } from '../../components/Reveal';
 
 function fmt(date: string) {
     const d = new Date(date);
@@ -11,7 +9,7 @@ function fmt(date: string) {
         day: '2-digit',
         month: 'short',
         year: 'numeric',
-    }).toUpperCase();
+    });
 }
 
 export default async function BlogPage() {
@@ -26,29 +24,31 @@ export default async function BlogPage() {
                 ogType="website"
             />
 
-            <PageNav>
-                <Link to="/" className="page-nav-link">← home</Link>
-            </PageNav>
-            <main className="writings">
-                <header className="writings-masthead">
-                    <h1 className="writings-title">Writings</h1>
-                </header>
+            {/* Same screen as the home page: the black hole stays where it is
+                and the list of writings scrolls inside the plate. */}
+            <main className="screen">
+                <div className="plate plate-list" data-haze="home">
+                    <header className="list-header">
+                        <h1 className="list-title">Writings</h1>
+                        <PageLink to="/" className="plate-link list-back">
+                            <span className="arrow">←</span> home
+                        </PageLink>
+                    </header>
 
-                <ol className="writings-list">
-                    {posts.map((post, i) => (
-                        <li key={post.slug}>
-                            <Reveal delay={i * 90}>
-                                <Link to={`/blog/${post.slug}`} className="entry">
-                                    <div className="entry-meta">
-                                        <span className="entry-date">{fmt(post.date)}</span>
-                                    </div>
-                                    <h2 className="entry-title">{post.title}</h2>
+                    <ol className="entries">
+                        {posts.map((post, i) => (
+                            <li key={post.slug} className="entries-item" style={{ animationDelay: `${150 + i * 90}ms` }}>
+                                <PageLink to={`/blog/${post.slug}`} className="entry" opensPost>
+                                    <span className="entry-date">{fmt(post.date)}</span>
+                                    <h2 className="entry-title">
+                                        {post.title} <span className="arrow">→</span>
+                                    </h2>
                                     <p className="entry-excerpt">{post.excerpt}</p>
-                                </Link>
-                            </Reveal>
-                        </li>
-                    ))}
-                </ol>
+                                </PageLink>
+                            </li>
+                        ))}
+                    </ol>
+                </div>
             </main>
         </>
     );

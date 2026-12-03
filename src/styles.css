@@ -1,4 +1,20 @@
 @font-face {
+  font-family: 'Sofia Sans';
+  font-style: normal;
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url('/fonts/sofia-sans-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  font-style: normal;
+  font-weight: 1 1000;
+  font-display: swap;
+  src: url('/fonts/sofia-sans-extra-condensed-latin.woff2') format('woff2');
+}
+
+@font-face {
   font-family: 'JetBrains Mono';
   font-style: normal;
   font-weight: 100 800;
@@ -23,17 +39,22 @@
 }
 
 :root {
-  --bg: #0a0a0c;
-  --bg-raised: #131316;
-  --ink: #eceae7;
-  --ink-mid: #cfcfcf;
-  --ink-bright: #ffffff;
-  --ink-dim: #a19f99;
-  --ink-faint: #6b6963;
-  --crimson: #c41e3a;
-  --hairline: rgba(236, 234, 231, 0.14);
-  --font: 'JetBrains Mono', 'SF Mono', Menlo, Monaco, monospace;
+  /* The moon haze gradient, top to bottom. */
+  --slate: #3a404e; /* 0% */
+  --stone: #a19d98; /* 25% */
+  --cream: #e2d8c7; /* 50% */
+  --steel: #747883; /* 75% */
+  --navy: #232836; /* 100% */
+
+  --raised: #2b3040;
+  --hairline: rgba(226, 216, 199, 0.16);
+  --gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+
+  --font-sans: 'Sofia Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed', 'Sofia Sans', ui-sans-serif, sans-serif;
   --font-serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Monaco, monospace;
 }
 
 * {
@@ -46,6 +67,7 @@ html {
   color-scheme: dark;
   scroll-behavior: smooth;
   font-size: clamp(125%, calc(125% + (100vw - 1440px) * 0.01), 160%);
+  background: var(--navy);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -55,27 +77,26 @@ button {
 }
 
 body {
-  font-family: var(--font);
-  background: var(--bg);
+  font-family: var(--font-sans);
   min-height: 100vh;
   min-height: 100dvh;
-  color: var(--ink);
+  color: var(--cream);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: var(--crimson);
-  color: var(--bg);
+  background: var(--cream);
+  color: var(--navy);
 }
 
 :focus-visible {
-  outline: 1px solid var(--crimson);
+  outline: 2px solid currentColor;
   outline-offset: 3px;
 }
 
 /* No visible scrollbars anywhere. Scrolling still works as normal, and
-   posts show the crimson progress line at the top instead. */
+   posts show the progress line at the top instead. */
 * {
   scrollbar-width: none;
 }
@@ -84,125 +105,474 @@ body {
   display: none;
 }
 
-/* ── Ambient glow — the only background effect ─────────────── */
-
-.bg-glow {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background:
-    radial-gradient(75% 55% at 50% -10%, rgba(196, 30, 58, 0.12), transparent 70%),
-    radial-gradient(80% 60% at 50% 115%, rgba(230, 228, 223, 0.035), transparent 70%);
-}
-
-/* ── Statement (home) ──────────────────────────────────────── */
-
-/* The home page is exactly one screen tall and must never scroll.
-   Every vertical size below is capped by the window height (vh). */
-.statement {
-  height: 100vh;
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  padding: clamp(1.5rem, 4vw, 3.5rem);
-  padding-block: min(clamp(1.5rem, 4vw, 3.5rem), 8vh);
-  position: relative;
-  z-index: 10;
-}
-
-/* Empty gap above the name. It is the first thing to shrink when the
-   window is short. */
-.statement::before {
-  content: '';
-  flex: 0 1 22vh;
-}
-
-.statement-name {
-  font-size: clamp(3rem, min(8.5vw, 17vh), 7rem);
-  font-weight: 300;
-  line-height: 1.02;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-  animation: statement-in 0.9s cubic-bezier(0.2, 0.6, 0.2, 1) 0.05s backwards;
-}
-
-.statement-line {
-  margin-top: 2rem;
-  max-width: 34ch;
-  font-family: var(--font-serif);
-  font-size: 1.3rem;
-  line-height: 1.5;
-  color: var(--ink-dim);
-  animation: statement-in 0.9s cubic-bezier(0.2, 0.6, 0.2, 1) 0.18s backwards;
-}
-
-.statement-verse {
-  font-style: italic;
-  animation: statement-in 0.9s cubic-bezier(0.2, 0.6, 0.2, 1);
-}
-
-.statement-links {
-  margin-top: auto;
-  display: flex;
-  gap: 2.25rem;
-  padding-top: 1.5rem;
-}
-
-.statement-link {
-  font-size: 0.8rem;
-  letter-spacing: 0.18em;
-  color: var(--ink);
-  text-decoration: none;
-  transition: color 0.3s ease;
-  animation: statement-in 0.9s cubic-bezier(0.2, 0.6, 0.2, 1) 0.32s backwards;
-}
-
-.statement-link:hover {
-  color: var(--crimson);
-}
-
-.statement-arrow {
+.arrow {
   display: inline-block;
-  transition: transform 0.3s cubic-bezier(0.2, 0.6, 0.2, 1);
+  transition: transform 0.3s var(--ease);
 }
 
-.statement-link:hover .statement-arrow {
-  transform: translateX(0.2em);
+/* An arrow sits lower than capital letters. Next to the uppercase labels it
+   is raised to their middle. */
+.plate-link .arrow,
+.masthead-link .arrow,
+.post-end-link .arrow {
+  vertical-align: 0.14em;
 }
 
-@keyframes statement-in {
+@keyframes rise {
   from {
     opacity: 0;
     transform: translateY(0.875rem);
   }
 }
 
-/* ── Centered screen (404) ─────────────────────────────────── */
+/* ── Halftone background ───────────────────────────────────── */
 
-.center-screen {
-  min-height: 100vh;
-  min-height: 100dvh;
+/* Drawn by Halftone.tsx. It adds the class "gl" to <html> once it is
+   painting. Until then, and in browsers without WebGL, the plain colours
+   further down stand in for it. */
+.halftone {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  z-index: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+html.gl .halftone {
+  visibility: visible;
+}
+
+/* ── Page transitions ──────────────────────────────────────── */
+
+/* Halftone.tsx puts these classes on <html> while a page changes:
+     swallowed  the old text is out of sight
+     releasing  coming out of a post: the hole shrinks back to its place first
+     loaded     the site has been open for a moment */
+.content {
+  transition: opacity 0.3s ease;
+}
+
+html.releasing .content {
+  animation: appear-late 1.4s ease both;
+}
+
+@keyframes appear-late {
+  0%,
+  70% {
+    opacity: 0;
+  }
+}
+
+/* The text only rises into place when the site first loads. On later pages
+   the transitions above bring it in. The verse on the home page is the one
+   exception, it appears long after loading. */
+html.loaded .content *:not(.tagline-verse) {
+  animation: none;
+}
+
+html.swallowed .content {
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+/* Between the one-screen pages the text slides across the screen: the old
+   text leaves on one side, the new one comes in from the other. The plate,
+   the haze and the hole above it stay exactly where they are, because the
+   slide is horizontal and the plate's place on screen does not change.
+   Halftone.tsx puts these classes on <html>:
+     slide-out-forward / slide-out-back  the old text is on its way out
+     slide-in-forward / slide-in-back    the new text is coming in */
+html.slide-out-forward .content {
+  transform: translateX(-100vw);
+  transition: transform 0.24s cubic-bezier(0.55, 0, 0.8, 0.4);
+}
+
+html.slide-out-back .content {
+  transform: translateX(100vw);
+  transition: transform 0.24s cubic-bezier(0.55, 0, 0.8, 0.4);
+}
+
+@keyframes slide-in-forward {
+  from {
+    transform: translateX(100vw);
+  }
+}
+
+@keyframes slide-in-back {
+  from {
+    transform: translateX(-100vw);
+  }
+}
+
+html.slide-in-forward .content {
+  animation: slide-in-forward 0.4s var(--ease);
+}
+
+html.slide-in-back .content {
+  animation: slide-in-back 0.4s var(--ease);
+}
+
+html:not(.gl) .screen {
+  background: linear-gradient(var(--slate), var(--navy));
+}
+
+html:not(.gl) .plate,
+html:not(.gl) .masthead {
+  background: var(--cream);
+}
+
+/* ── One-screen pages (home, writings, 404) ────────────────── */
+
+/* These pages are exactly one screen tall and must never scroll. Every
+   vertical size below is capped by the window height (vh).
+
+   The plate is the same shape on all of them, so the cream band and the
+   black hole above it stay put when you go from one to the other. */
+html:has(.screen),
+body:has(.screen) {
+  overflow: hidden;
+}
+
+.screen {
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: 28vh auto 1fr;
+  grid-template-rows: 28dvh auto 1fr;
+  position: relative;
+  z-index: 1;
+}
+
+/* The plate is the solid cream band across the screen. On every one-screen
+   page it has the same shape: it runs from under the haze down to just
+   above the bottom of the screen, so the band never resizes between pages.
+   The name, tagline and links sit on it together, in dark ink, centred. */
+.plate {
+  grid-row: 2 / 4;
+  margin-bottom: min(14vh, 6rem);
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  align-items: baseline;
+  column-gap: 2rem;
+  padding: min(1.5rem, 3vh) var(--gutter) min(1.75rem, 3.5vh);
+  color: var(--navy);
+}
+
+.plate ::selection,
+.masthead ::selection {
+  background: var(--navy);
+  color: var(--cream);
+}
+
+/* The "4" has no empty space on its left, so it is not pulled back. */
+.name.name-404 {
+  margin-left: 0;
+}
+
+.name {
+  grid-column: 1 / -1;
+  font-family: var(--font-display);
+  font-size: min(17.6vw, 36vh);
+  font-weight: 800;
+  white-space: nowrap;
+  line-height: 0.82;
+  letter-spacing: -0.012em;
+  /* The condensed capitals have empty space on the left. Pull the name
+     back so it lines up with the tagline below. */
+  margin-left: -0.035em;
+  /* Room for the tail of the "g" above the tagline. */
+  padding-bottom: 0.17em;
+  user-select: none;
+  animation: rise 0.9s var(--ease) 0.05s backwards;
+}
+
+.tagline {
+  font-family: var(--font-serif);
+  font-size: 1.3rem;
+  line-height: 1.35;
+  max-width: 34ch;
+  animation: rise 0.9s var(--ease) 0.18s backwards;
+}
+
+.tagline-verse {
+  font-style: italic;
+  animation: rise 0.9s var(--ease);
+}
+
+.plate-links {
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 3rem;
+  gap: 1.1rem;
+  animation: rise 0.9s var(--ease) 0.32s backwards;
+}
+
+/* The same space above and below the letters keeps them level with the
+   icon next to them. */
+.plate-link {
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+  padding-block: 0.35rem;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat;
+  transition: background-size 0.35s var(--ease);
+}
+
+.plate-link:hover,
+.plate-link:focus-visible {
+  background-size: 100% 2px;
+}
+
+.plate-link:hover .arrow {
+  transform: translateX(0.2em);
+}
+
+.plate-icon {
+  display: flex;
+  color: inherit;
+  transition: transform 0.3s var(--ease);
+}
+
+/* An unseen area around the small links, so a thumb can hit them. */
+.plate-icon,
+.plate-link,
+.masthead-link {
   position: relative;
-  z-index: 10;
 }
 
-/* ── Scroll effects ──────────────────────────────────────── */
+.plate-icon::after,
+.plate-link::after,
+.masthead-link::after {
+  content: '';
+  position: absolute;
+  inset: -0.5rem -0.4rem;
+}
 
-html.js .reveal {
+.plate-icon svg {
+  width: 1.15rem;
+  height: 1.15rem;
+  fill: currentColor;
+  /* Half a pixel up puts the middle of the logo on the middle of the letters. */
+  position: relative;
+  top: -0.5px;
+}
+
+.plate-icon:hover {
+  transform: scale(1.15);
+}
+
+/* ── Writings: the list on the plate ───────────────────────── */
+
+/* The list fills the whole plate from the top and scrolls inside it. */
+.plate.plate-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  align-content: stretch;
+  justify-content: flex-start;
+}
+
+.list-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  animation: rise 0.9s var(--ease) 0.05s backwards;
+}
+
+.list-title {
+  font-family: var(--font-display);
+  font-size: min(clamp(3.4rem, 11vw, 6rem), 16vh);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.005em;
+  margin-left: -0.03em;
+}
+
+.list-back:hover .arrow {
+  transform: translateX(-0.2em);
+}
+
+.entries {
+  list-style: none;
+  margin-top: min(0.75rem, 1.5vh);
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  /* The list fades out at its top and bottom edge, which shows there is
+     more to scroll to. The padding lets the first and last entry sit clear
+     of the fades. */
+  padding-top: 0.75rem;
+  padding-bottom: 2.5rem;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 2.5rem), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 2.5rem), transparent);
+}
+
+.entries-item {
+  border-top: 1px solid rgba(35, 40, 54, 0.2);
+  animation: rise 0.7s var(--ease) backwards;
+}
+
+.entry {
+  display: block;
+  padding: 1.1rem 0 1.3rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.entry-date {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--slate);
+  font-feature-settings: 'tnum' 1;
+}
+
+.entry-title {
+  margin-top: 0.35rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1;
+}
+
+.entry-title .arrow {
   opacity: 0;
-  transform: translateY(1.125rem);
-  transition: opacity 0.7s cubic-bezier(0.2, 0.6, 0.2, 1), transform 0.7s cubic-bezier(0.2, 0.6, 0.2, 1);
+  transform: translateX(-0.3em);
+  transition: opacity 0.3s ease, transform 0.3s var(--ease);
 }
 
-html.js .reveal.revealed,
-.reveal.revealed {
+.entry:hover .arrow,
+.entry:focus-visible .arrow {
   opacity: 1;
   transform: none;
+}
+
+/* A touch screen has no hover, so the arrow always shows there. */
+@media (hover: none) {
+  .entry-title .arrow {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Keeps the focus ring inside the list, where it is not cut off. */
+.entry:focus-visible {
+  outline-offset: -2px;
+}
+
+.entry-excerpt {
+  margin-top: 0.5rem;
+  font-family: var(--font-serif);
+  color: var(--slate);
+  font-size: 1.08rem;
+  line-height: 1.5;
+  max-width: 58ch;
+}
+
+/* ── Posts ─────────────────────────────────────────────────── */
+
+/* The cream bar at the top. It scrolls away with the page. */
+.masthead {
+  position: relative;
+  z-index: 1;
+  height: 2.75rem;
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  /* The links start at the left edge of the post's text. .page below is the
+     same 46rem column. */
+  padding-inline: max(var(--gutter), calc((100% - 46rem) / 2 + var(--gutter)));
+  color: var(--navy);
+}
+
+.masthead-link {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: inherit;
+  padding-block: 0.15rem;
+  background: linear-gradient(currentColor, currentColor) left bottom / 0 2px no-repeat;
+  transition: background-size 0.35s var(--ease);
+}
+
+.masthead-link:hover,
+.masthead-link:focus-visible {
+  background-size: 100% 2px;
+}
+
+.page {
+  position: relative;
+  z-index: 1;
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 7.5rem var(--gutter) 5rem;
+  animation: rise 0.9s var(--ease) 0.1s backwards;
+}
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.4rem, 11vw, 6rem);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+}
+
+.post-header {
+  margin-bottom: 2.5rem;
+  padding-bottom: 1.75rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.post-meta {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--stone);
+}
+
+.post-end {
+  margin-top: 4rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.post-end-link {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--stone);
+  transition: color 0.3s ease;
+  /* The padding makes the link easy to tap. The negative margin keeps it
+     where it would be without the padding. */
+  display: inline-block;
+  padding: 0.7rem;
+  margin: -0.7rem;
+}
+
+.post-end-link:hover {
+  color: var(--cream);
 }
 
 .scroll-progress {
@@ -211,296 +581,19 @@ html.js .reveal.revealed,
   left: 0;
   width: 100%;
   height: 2px;
-  background: var(--crimson);
+  background: var(--cream);
+  /* Stays visible both over the cream bar and over the dark page. */
+  mix-blend-mode: difference;
   transform: scaleX(0);
   transform-origin: left;
   z-index: 200;
   pointer-events: none;
 }
 
-/* ── Links ─────────────────────────────────────────────────── */
-
-.links {
-  display: flex;
-  align-items: center;
-  gap: 2.25rem;
-}
-
-.link {
-  color: var(--ink);
-  text-decoration: none;
-  font-size: 0.85rem;
-  letter-spacing: 0.14em;
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.5rem;
-  position: relative;
-  padding-bottom: 0.3rem;
-}
-
-.link-index {
-  color: var(--crimson);
-  font-size: 0.62rem;
-}
-
-.link-arrow {
-  color: var(--ink-faint);
-  transition: color 0.3s ease, transform 0.3s ease;
-}
-
-.link::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 1px;
-  width: 100%;
-  background: var(--crimson);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.35s ease;
-}
-
-.link:hover::after,
-.link:focus-visible::after {
-  transform: scaleX(1);
-}
-
-.link:hover .link-arrow {
-  color: var(--crimson);
-  transform: translate(0.15em, -0.15em);
-}
-
-/* ── 404 ───────────────────────────────────────────────────── */
-
-.nf {
-  text-align: center;
-  max-width: 27.5rem;
-}
-
-.nf-code {
-  font-size: clamp(6rem, 22vw, 11rem);
-  font-weight: 100;
-  line-height: 1;
-  color: var(--ink);
-  margin-bottom: 1rem;
-  transition: font-weight 0.6s ease, color 0.6s ease;
-}
-
-.nf-code:hover {
-  font-weight: 800;
-  color: var(--crimson);
-}
-
-.nf-dot {
-  color: var(--crimson);
-}
-
-.nf-label {
-  font-size: 0.7rem;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--ink-dim);
-  margin-bottom: 1.25rem;
-}
-
-.nf-text {
-  color: var(--ink-dim);
-  font-size: 0.95rem;
-  line-height: 1.7;
-  margin-bottom: 2.5rem;
-}
-
-.nf-links {
-  justify-content: center;
-}
-
-/* ── Page navigation ───────────────────────────────────────── */
-
-.page-nav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  display: flex;
-  align-items: baseline;
-  gap: 1.25rem;
-  padding: 1.5rem;
-  z-index: 100;
-  background-color: transparent;
-  border-bottom: 1px solid transparent;
-  transition: background-color 0.3s ease, border-color 0.3s ease;
-}
-
-.page-nav.scrolled {
-  background-color: rgba(10, 10, 12, 0.82);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-bottom-color: var(--hairline);
-}
-
-.page-nav-link {
-  color: var(--ink-dim);
-  text-decoration: none;
-  font-size: 0.8rem;
-  letter-spacing: 0.18em;
-  transition: color 0.3s ease;
-  width: fit-content;
-}
-
-.page-nav-link:hover {
-  color: var(--crimson);
-}
-
-/* ── Post page ─────────────────────────────────────────────── */
-
-.main {
-  padding-top: 7rem;
-  padding-inline: clamp(1.5rem, 4vw, 3.5rem);
-  max-width: 46rem;
-  margin-inline: auto;
-  padding-bottom: 5rem;
-  position: relative;
-  z-index: 10;
-}
-
-.post-header {
-  margin-bottom: 3rem;
-  padding-bottom: 2.25rem;
-  border-bottom: 1px solid var(--hairline);
-  position: relative;
-}
-
-.post-header::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  width: 72px;
-  height: 1px;
-  background: var(--crimson);
-}
-
-.post-view-title {
-  font-size: clamp(1.9rem, 4.5vw, 2.75rem);
-  font-weight: 300;
-  line-height: 1.15;
-  letter-spacing: -0.015em;
-  color: var(--ink);
-  margin-bottom: 0.9rem;
-}
-
-.post-meta {
-  display: flex;
-  gap: 1rem;
-  color: var(--ink-faint);
-  font-size: 0.7rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-}
-
-.post-meta span:nth-child(2) {
-  color: var(--crimson);
-}
-
-/* ── Blog index ────────────────────────────────────────────── */
-
-/* Blog index locks .writings to 100dvh with inner scroll; on mobile Safari
-   100vh (body min-height) is taller than 100dvh, so the document itself
-   would scroll behind the list. Freeze the document while .writings is up. */
-html:has(.writings),
-body:has(.writings) {
-  overflow: hidden;
-}
-
-.writings {
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  max-width: 42rem;
-  margin-inline: auto;
-  padding: 4.5rem clamp(1.5rem, 4vw, 3.5rem) 0;
-  position: relative;
-  z-index: 10;
-}
-
-.writings-masthead {
-  margin-bottom: 1.1rem;
-}
-
-.writings-title {
-  font-size: clamp(2.6rem, 6vw, 4.25rem);
-  font-weight: 300;
-  letter-spacing: -0.015em;
-  line-height: 1.05;
-  color: var(--ink);
-}
-
-.writings-list {
-  list-style: none;
-  padding: 0 0 2rem;
-  margin: 0;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.entry {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  padding: 0.9rem 0;
-  text-decoration: none;
-  color: inherit;
-}
-
-.writings-list li + li .entry {
-  border-top: 1px solid rgba(236, 234, 231, 0.09);
-}
-
-.entry-meta {
-  display: flex;
-  align-items: baseline;
-}
-
-.entry-date {
-  font-size: 0.7rem;
-  letter-spacing: 0.22em;
-  color: var(--ink-faint);
-  font-feature-settings: 'tnum' 1;
-}
-
-.entry-title {
-  font-size: clamp(1.4rem, 2.6vw, 1.7rem);
-  font-weight: 400;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  color: var(--ink);
-  transition: color 0.3s ease;
-}
-
-.entry:hover .entry-title {
-  color: var(--crimson);
-}
-
-.entry-excerpt {
-  font-family: var(--font-serif);
-  color: var(--ink-dim);
-  font-size: 1.08rem;
-  line-height: 1.7;
-  max-width: 58ch;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
 /* ── Markdown content ──────────────────────────────────────── */
 
 .markdown-content {
   font-family: var(--font-serif);
-  color: #d8d6d2;
   font-size: 1.13rem;
   line-height: 1.8;
 }
@@ -508,13 +601,12 @@ body:has(.writings) {
 .markdown-content h1,
 .markdown-content h2,
 .markdown-content h3 {
-  font-family: var(--font);
-  color: var(--ink);
-  font-weight: 600;
-  margin-top: 2.5rem;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  line-height: 1.2;
+  margin-top: 2.75rem;
   margin-bottom: 1rem;
-  scroll-margin-top: 6rem;
-  letter-spacing: -0.01em;
+  scroll-margin-top: 2rem;
 }
 
 .markdown-content h1 {
@@ -522,11 +614,11 @@ body:has(.writings) {
 }
 
 .markdown-content h2 {
-  font-size: 1.45rem;
+  font-size: 1.5rem;
 }
 
 .markdown-content h3 {
-  font-size: 1.15rem;
+  font-size: 1.2rem;
 }
 
 .markdown-content p {
@@ -534,27 +626,29 @@ body:has(.writings) {
 }
 
 .markdown-content a {
-  color: var(--crimson);
-  text-decoration: none;
-  border-bottom: 1px solid rgba(196, 30, 58, 0.35);
-  transition: border-color 0.25s ease;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--steel);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.25s ease;
 }
 
 .markdown-content a:hover {
-  border-bottom-color: var(--crimson);
+  text-decoration-color: var(--cream);
 }
 
 .markdown-content code {
-  font-family: var(--font);
-  background: rgba(196, 30, 58, 0.09);
-  color: var(--crimson);
+  font-family: var(--font-mono);
+  background: var(--slate);
   padding: 0.15rem 0.4rem;
   border-radius: 0.25rem;
-  font-size: 0.9em;
+  font-size: 0.82em;
 }
 
-.markdown-content .code-block {
-  background: var(--bg-raised);
+.markdown-content .code-block,
+.markdown-content pre {
+  background: var(--raised);
   border: 1px solid var(--hairline);
   border-radius: 0.625rem;
   padding: 1.5rem;
@@ -563,27 +657,28 @@ body:has(.writings) {
 }
 
 .markdown-content pre {
-  background: var(--bg-raised);
-  border: 1px solid var(--hairline);
-  border-radius: 0.625rem;
-  padding: 1.5rem;
-  overflow-x: auto;
-  margin: 1.75rem 0;
+  font-size: 0.82em;
+  line-height: 1.6;
 }
 
 .markdown-content pre code,
 .markdown-content .code-block code {
   background: none;
-  color: #cfcdc9;
   padding: 0;
   border-radius: 0;
 }
 
+/* The block is already set to the size of code. */
+.markdown-content pre code {
+  font-size: inherit;
+}
+
 .markdown-content blockquote {
-  border-left: 2px solid var(--crimson);
+  border-left: 2px solid var(--cream);
   padding-left: 1.25rem;
   margin: 1.75rem 0;
-  color: var(--ink-dim);
+  font-style: italic;
+  color: var(--stone);
 }
 
 .markdown-content ul,
@@ -596,6 +691,10 @@ body:has(.writings) {
   margin-bottom: 0.5rem;
 }
 
+.markdown-content li::marker {
+  color: var(--steel);
+}
+
 .markdown-content img {
   max-width: 100%;
   border-radius: 0.625rem;
@@ -605,7 +704,7 @@ body:has(.writings) {
 
 .markdown-content table {
   border-collapse: collapse;
-  margin: 1.75rem auto;
+  margin: 1.75rem 0;
   overflow-x: auto;
 }
 
@@ -617,16 +716,12 @@ body:has(.writings) {
 }
 
 .markdown-content th {
-  font-family: var(--font);
-  color: var(--ink);
-  font-weight: 600;
-  font-size: 0.8rem;
-  letter-spacing: 0.12em;
+  font-family: var(--font-sans);
+  font-weight: 800;
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-}
-
-.markdown-content tr:hover {
-  background: rgba(196, 30, 58, 0.04);
+  color: var(--stone);
 }
 
 .markdown-content hr {
@@ -643,7 +738,7 @@ body:has(.writings) {
   padding: 0;
   margin-left: 0.55rem;
   cursor: pointer;
-  color: var(--ink-faint);
+  color: var(--steel);
   opacity: 0;
   transition: opacity 0.2s ease, color 0.2s ease;
   display: inline-flex;
@@ -657,17 +752,16 @@ body:has(.writings) {
 .markdown-content h2:hover .heading-anchor,
 .markdown-content h3:hover .heading-anchor,
 .heading-anchor:focus-visible {
-  opacity: 0.6;
+  opacity: 1;
 }
 
 .heading-anchor:hover {
-  opacity: 1;
-  color: var(--crimson);
+  color: var(--cream);
 }
 
 .heading-anchor svg {
-  width: 1.4em;
-  height: 1.4em;
+  width: 1.1em;
+  height: 1.1em;
   fill: currentColor;
 }
 
@@ -698,40 +792,35 @@ body:has(.writings) {
 .toc-bar::before {
   content: '';
   display: block;
-  height: 1px;
+  height: 2px;
   width: 1.375rem;
-  background: rgba(230, 228, 223, 0.2);
+  background: var(--steel);
+  opacity: 0.6;
   transition: width 0.22s ease, background 0.22s ease, opacity 0.22s ease;
 }
 
 .toc-bar:hover::before {
   width: 2rem;
-  background: var(--ink);
+  background: var(--cream);
+  opacity: 1;
 }
 
 .toc-bar-active::before {
   width: 2.375rem;
-  background: var(--crimson);
-}
-
-.toc-bar-active:hover::before {
-  width: 2.625rem;
-  background: var(--crimson);
+  background: var(--cream);
+  opacity: 1;
 }
 
 .toc-level-3::before {
   width: 0.875rem;
-  opacity: 0.55;
 }
 
 .toc-level-3:hover::before {
   width: 1.375rem;
-  opacity: 1;
 }
 
 .toc-level-3.toc-bar-active::before {
   width: 1.75rem;
-  opacity: 1;
 }
 
 .toc-bar-label {
@@ -743,13 +832,12 @@ body:has(.writings) {
   max-width: 16.25rem;
   overflow: hidden;
   text-overflow: ellipsis;
-  background: var(--bg-raised);
-  color: var(--ink);
-  padding: 0.45rem 0.8rem;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(196, 30, 58, 0.18);
-  font-size: 0.78rem;
-  letter-spacing: 0.01em;
+  background: var(--cream);
+  color: var(--navy);
+  padding: 0.35rem 0.7rem;
+  border-radius: 0.3rem;
+  font-size: 0.72rem;
+  font-weight: 700;
   visibility: hidden;
   opacity: 0;
   pointer-events: none;
@@ -771,44 +859,39 @@ body:has(.writings) {
   }
 }
 
-@media (max-width: 600px) {
-  /* Phone home page: the name, tagline and links sit together as one block
-     at the bottom of the screen, with a bigger name. */
-  .statement::before {
-    flex: 1 1 0;
-  }
-
-  .statement-name {
-    font-size: clamp(3rem, min(18.5vw, 17vh), 7rem);
-  }
-
-  .statement-links {
-    margin-top: 0;
-    padding-top: 2.25rem;
-    padding-bottom: 1rem;
-  }
-
-  .center-screen {
-    padding: 2rem 1.25rem;
-  }
-
-  .links {
-    gap: 1.5rem;
-    flex-wrap: wrap;
+@media (max-width: 700px) {
+  /* Phone: the name takes two lines, with the tagline and the links
+     stacked right under it as one block. */
+  .plate {
+    display: flex;
+    flex-direction: column;
     justify-content: center;
+    padding-block: min(1.5rem, 3vh);
+    /* More room for the list of writings. */
+    margin-bottom: min(7vh, 3rem);
   }
 
-  .main {
-    padding-top: 6rem;
+  .name {
+    font-size: min(38vw, 19vh);
+    line-height: 0.86;
+    padding-bottom: 0.1em;
   }
 
-  .entry {
-    gap: 0.75rem 1rem;
-    padding: 2rem 0;
+  .name span {
+    display: block;
   }
 
-  .post-view-title {
-    font-size: 1.9rem;
+  .tagline {
+    font-size: 1.15rem;
+    margin-top: 0.4rem;
+  }
+
+  .plate-links {
+    margin-top: 1.1rem;
+  }
+
+  .page {
+    padding-top: 7rem;
   }
 
   .markdown-content table {
@@ -820,31 +903,30 @@ body:has(.writings) {
   .markdown-content pre {
     padding: 1rem;
   }
-
-  .page-nav {
-    padding: 0.85rem 1.25rem;
-  }
-
-  .page-nav-link {
-    font-size: 0.85rem;
-  }
 }
 
-/* Very short windows (a phone held sideways): tighten the home page so it
-   still fits on one screen. */
+/* Very short windows (a phone held sideways): tighten the one-screen
+   pages so they still fit. */
 @media (max-height: 420px) {
-  .statement-name {
-    font-size: clamp(2.25rem, 17vh, 7rem);
-  }
-
-  .statement-line {
-    margin-top: 0.75rem;
+  .tagline {
+    font-size: 1.05rem;
     max-width: none;
-    font-size: 1.1rem;
   }
 
-  .statement-links {
-    padding-top: 1rem;
+  /* One whole entry of the list of writings has to fit. */
+  .plate {
+    margin-bottom: 1.5rem;
+  }
+
+  .list-title {
+    font-size: 12vh;
+  }
+
+  .entries {
+    margin-top: 0.5rem;
+    padding-bottom: 1.25rem;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 1.25rem), transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 0.75rem, #000 calc(100% - 1.25rem), transparent);
   }
 }
 

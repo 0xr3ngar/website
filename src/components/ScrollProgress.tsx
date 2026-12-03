@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-/** Thin crimson reading-progress line pinned to the top of the viewport. */
+/** Thin cream reading-progress line pinned to the top of the viewport. */
 export function ScrollProgress() {
     const ref = useRef<HTMLDivElement>(null);
 

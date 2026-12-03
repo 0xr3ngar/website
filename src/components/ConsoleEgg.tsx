@@ -9,9 +9,9 @@ declare global {
     }
 }
 
-const CRIMSON = '#c41e3a';
-const PATH_STYLE = `color:${CRIMSON}`;
-const HEADER_STYLE = `color:${CRIMSON};font-weight:700`;
+const STEEL = '#747883';
+const PATH_STYLE = `color:${STEEL}`;
+const HEADER_STYLE = `color:${STEEL};font-weight:700`;
 
 interface EggEntry {
     path: string;
@@ -27,12 +27,6 @@ const CORPUS: EggEntry[] = [
         loc: '7',
         content: 'What I am doing you do not understand now, but afterward you will understand.',
         keywords: ['faith', 'god', 'christ', 'jesus', 'lord', 'verse', 'scripture', 'plan'],
-    },
-    {
-        path: 'writings/trust-but-grep.md',
-        loc: '1',
-        content: 'One rice session, one grep, five vulnerabilities in an open-source desktop shell.',
-        keywords: ['trust', 'grep', 'verify', 'security', 'vuln'],
     },
     {
         path: 'etc/motd',

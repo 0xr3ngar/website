@@ -22,16 +22,16 @@ export function Statement() {
     };
 
     return (
-        <div className="statement-body">
-            <h1 className="statement-name" onClick={handleTap}>
-                Bogdan<br />Nikolov
+        <>
+            <h1 className="name" onClick={handleTap}>
+                <span>Bogdan</span> <span>Nikolov</span>
             </h1>
             <p
                 key={revealed ? 'verse' : 'tagline'}
-                className={revealed ? 'statement-line statement-verse' : 'statement-line'}
+                className={revealed ? 'tagline tagline-verse' : 'tagline'}
             >
                 {revealed ? VERSE : TAGLINE}
             </p>
-        </div>
+        </>
     );
 }
