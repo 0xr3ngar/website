@@ -44,6 +44,8 @@ uniform vec3 uHole;      // black hole centre x, centre y, radius of the dark sh
 uniform float uSwallow;  // 0 at rest .. 1 the hole has consumed the whole screen
 uniform vec4 uPostBar;   // the bar of a post that is opening: top, bottom, fade length below, how far it has appeared (0 to 1)
 uniform vec3 uPointer;   // x, y, strength
+uniform float uHover;    // the pointer is over the hole: 0 far away .. 1 on it
+uniform float uSpin;     // extra seconds on the disc's clock, given by the pointer over the hole
 
 const vec3 SLATE = vec3(0.227, 0.251, 0.306);  // #3A404E, paper at the top
 const vec3 CREAM = vec3(0.886, 0.847, 0.780);  // #E2D8C7, the only ink
@@ -108,6 +110,8 @@ float hazeTone(vec2 p) {
 
 // ── The black hole ──
 // "Gargantua": a thin accretion disc seen almost edge-on around a black hole.
+// The pointer over it feeds it: the disc races and flares, and the dots
+// around it lean in.
 //
 // warpLattice(p): where the dot lattice is looked up for pixel p. At rest it is
 //   the straight print grid. During the swallow the dots themselves fall toward
@@ -145,8 +149,10 @@ void holeState(out vec2 centre, out float shadow, out float pull, out float twis
     float grow = s * s * (0.35 + 0.65 * s);
     shadow = uHole.z + (reach - uHole.z) * grow;
 
-    pull = shadow * 0.9 * smoothstep(0.0, 0.25, s);
-    twist = 3.2 * smoothstep(0.0, 0.7, s);
+    // A pointer over the hole feeds it: the dots around it lean in and
+    // wind a little, a whisper of the swallow.
+    pull = shadow * 0.9 * smoothstep(0.0, 0.25, s) + shadow * 0.14 * uHover;
+    twist = 3.2 * smoothstep(0.0, 0.7, s) + uHover;
 }
 
 // How far the lattice is wound around the hole at distance r from its centre.
@@ -156,7 +162,7 @@ float windAngle(float r, float shadow, float twist) {
 }
 
 vec2 warpLattice(vec2 p) {
-    if (uSwallow <= 0.0) return p;
+    if (uSwallow <= 0.0 && uHover <= 0.0) return p;
 
     vec2 centre;
     float shadow;
@@ -238,7 +244,7 @@ float discGlow(vec2 d, float tilt, float outer, float clock, float cells, float 
     // Photon ring hugging the shadow, and the thinner arc under it.
     float ringWidth = max(0.07, 0.7 / max(cells, 1.0));
     float ringOffset = (rc - 1.04) / ringWidth;
-    float photon = exp(-ringOffset * ringOffset) * 0.9;
+    float photon = exp(-ringOffset * ringOffset) * (0.9 + 0.45 * uHover);
     float under = 0.0;
     if (d.y > 0.0) under = smoothstep(1.0, 1.06, rc) * (1.0 - smoothstep(1.08, 1.3, rc)) * 0.6;
 
@@ -279,7 +285,7 @@ float sceneTone(vec2 q) {
         float tilt = mix(TILT, 1.0, smoothstep(0.1, 0.7, s));
         float face = (tilt - TILT) / (1.0 - TILT);
         float outer = mix(DISC_OUT, 2.4, smoothstep(0.1, 0.7, s));
-        float clock = uTime + 14.0 * s * s;
+        float clock = uTime + uSpin + 14.0 * s * s;
 
         // Step 3: the hole drains the page around it. At rest that is a soft dark
         // pocket for the disc to glow in. During the swallow only thin spiral lanes
@@ -304,7 +310,7 @@ float sceneTone(vec2 q) {
         tone *= drain;
 
         // Step 4: the glowing disc on top.
-        float flare = 1.0 + 0.6 * sin(3.1415927 * s);
+        float flare = 1.0 + 0.6 * sin(3.1415927 * s) + 0.85 * uHover;
         // Past its outer edge the disc gives no light, so it is skipped there.
         float glow = 0.0;
         if (rc < outer) glow = discGlow(d, tilt, outer, clock, shadow / uCell, lanes, smoothstep(0.1, 0.35, s)) * flare;
@@ -523,6 +529,8 @@ export function Halftone() {
         const uSwallow = gl.getUniformLocation(program, 'uSwallow');
         const uPostBar = gl.getUniformLocation(program, 'uPostBar');
         const uPointer = gl.getUniformLocation(program, 'uPointer');
+        const uHover = gl.getUniformLocation(program, 'uHover');
+        const uSpin = gl.getUniformLocation(program, 'uSpin');
 
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -702,6 +710,12 @@ export function Halftone() {
         const pointer = { x: 0, y: 0, strength: 0 };
         const pointerTarget = { x: 0, y: 0, strength: 0 };
 
+        // The pointer over the hole feeds it: how much (0 to 1, smoothed)
+        // and the extra seconds of spin it has given the disc.
+        let hover = 0;
+        let spin = 0;
+        let lastTime = 0;
+
         const onPointerMove = (event: PointerEvent) => {
             pointerTarget.x = event.clientX;
             pointerTarget.y = event.clientY;
@@ -847,10 +861,20 @@ export function Halftone() {
             pointer.y = mix(pointer.y, pointerTarget.y, 0.14);
             pointer.strength = mix(pointer.strength, pointerTarget.strength, 0.08);
 
+            // The pointer over the hole feeds the black hole. While it is
+            // fed the disc's clock runs faster, and the seconds it gained
+            // stay when the pointer leaves, so the disc never jumps back.
+            const dt = Math.min(0.05, lastTime > 0 ? (now - lastTime) / 1000 : 0);
+            lastTime = now;
+            const fromHole = Math.hypot(pointer.x - hole.x, pointer.y - hole.y);
+            const overHole = pointer.strength * clamp01(1 - (fromHole - hole.radius) / (hole.radius * 2.6));
+            hover = mix(hover, overHole, 0.12);
+            spin += dt * hover * 8;
+
             // Skip the drawing when the picture would be the same as last time.
             const hazeIsOnScreen = shownBand.bottom + shownBand.fadeDown > 0;
             const isMoving = !reducedMotion && (hazeIsOnScreen || step !== 'rest');
-            const drawn = `${pixelWidth} ${pixelHeight} ${shownBand.top} ${shownBand.bottom} ${shownBand.fadeUp} ${shownBand.fadeDown} ${swallow} ${postBarAmount}`;
+            const drawn = `${pixelWidth} ${pixelHeight} ${shownBand.top} ${shownBand.bottom} ${shownBand.fadeUp} ${shownBand.fadeDown} ${swallow} ${postBarAmount} ${hover.toFixed(3)} ${spin.toFixed(2)}`;
             if (!isMoving && drawn === lastDrawn) return;
 
             // At rest only the slow haze and the disc move. Every second
@@ -869,6 +893,8 @@ export function Halftone() {
             gl.uniform1f(uSwallow, swallow);
             if (postBar) gl.uniform4f(uPostBar, postBar.top, postBar.bottom, postBar.fadeDown, ease(postBarAmount));
             else gl.uniform4f(uPostBar, 0, 0, 0, 0);
+            gl.uniform1f(uHover, hover);
+            gl.uniform1f(uSpin, spin);
             gl.uniform3f(uPointer, pointer.x, pointer.y, pointer.strength);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
 
