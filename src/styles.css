@@ -238,6 +238,12 @@ body:has(.screen) {
 }
 
 .screen {
+  /* The size of the name on the home page. The plate below is sized from it. */
+  --name-size: min(14.5vw, 30vh);
+  /* How much taller than the name the rest of the home page's text is:
+     the tagline, the links and the padding. */
+  --name-extra: 9rem;
+
   height: 100vh;
   height: 100dvh;
   display: grid;
@@ -248,12 +254,21 @@ body:has(.screen) {
 }
 
 /* The plate is the solid cream band across the screen. On every one-screen
-   page it has the same shape: it runs from under the haze down to just
-   above the bottom of the screen, so the band never resizes between pages.
-   The name, tagline and links sit on it together, in dark ink, centred. */
+   page it has the same shape, so the band never resizes between pages. It
+   starts under the haze and is only as tall as the home page's text needs,
+   so the dark sky shows below it too. The name, tagline and links sit on it
+   together, in dark ink, centred.
+
+   Its height is what is left of the screen below the haze (72dvh), minus
+   the gap under it. The gap is as large as the text allows: the screen less
+   the name and the rest of the text, but at most 30dvh, and never smaller
+   than it used to be. dvh is the height of the screen the page really has,
+   without the phone browser's address bar, the same unit the rows of
+   .screen use. (The vh line is for browsers that do not know dvh.) */
 .plate {
   grid-row: 2 / 4;
-  margin-bottom: min(14vh, 6rem);
+  margin-bottom: max(min(14vh, 6rem), min(30vh, calc(72vh - var(--name-size) - var(--name-extra))));
+  margin-bottom: max(min(14dvh, 6rem), min(30dvh, calc(72dvh - var(--name-size) - var(--name-extra))));
   min-height: 0;
   display: grid;
   grid-template-columns: 1fr auto;
@@ -278,7 +293,7 @@ body:has(.screen) {
 .name {
   grid-column: 1 / -1;
   font-family: var(--font-display);
-  font-size: min(14.5vw, 30vh);
+  font-size: var(--name-size);
   font-weight: 800;
   white-space: nowrap;
   line-height: 0.82;
@@ -862,17 +877,25 @@ body:has(.screen) {
 @media (max-width: 700px) {
   /* Phone: the name takes two lines, with the tagline and the links
      stacked right under it as one block. */
+  /* On a phone the name takes two lines. */
+  .screen {
+    --name-size: min(31vw, 16vh);
+    --name-extra: calc(0.82 * var(--name-size) + 10.25rem);
+  }
+
+  /* The black hole sits right above the name here, and the cream's edge
+     dips toward it, so the plate has more room at its top than at its
+     bottom. */
   .plate {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    padding-block: min(1.5rem, 3vh);
-    /* More room for the list of writings. */
-    margin-bottom: min(7vh, 3rem);
+    padding-block: min(2.75rem, 5.5vh) min(1.5rem, 3vh);
+    margin-bottom: max(min(7vh, 3rem), min(26vh, calc(72vh - var(--name-size) - var(--name-extra))));
+    margin-bottom: max(min(7dvh, 3rem), min(26dvh, calc(72dvh - var(--name-size) - var(--name-extra))));
   }
 
   .name {
-    font-size: min(31vw, 16vh);
     line-height: 0.86;
     padding-bottom: 0.1em;
   }

@@ -103,6 +103,7 @@ uniform vec3 uWisps;     // how far the haze reaches, as a share of its length: 
 uniform vec3 uStripWisps; // the same for the haze under the bar of a post
 uniform sampler2D uSplats; // the disc, drawn as splats: brightness in the red channel
 uniform float uDiscDetail; // how much of uSplats the disc was drawn in, 0 to 1 across and down
+uniform float uAppear;    // the disc fades in when the site first loads: 0 not there yet .. 1 fully there
 uniform sampler2D uHaze;   // the haze's wisps, drawn as splats: thicker in green, thinner in blue
 
 const vec3 SLATE = vec3(0.227, 0.251, 0.306);  // #3A404E, paper at the top
@@ -111,6 +112,8 @@ const vec3 NAVY = vec3(0.137, 0.157, 0.212);   // #232836, paper at the bottom
 
 const float GRID_ANGLE = 0.7853982;
 const float SPLAT_GAIN = 4.5;   // how quickly the splats of the disc add up to solid cream
+const float HAZE_ABOVE = 1.0;   // how quickly the haze above a plate thins out: higher is sooner
+const float HAZE_BELOW = 1.32;  // the same below a plate
 const float LENSING = 2.0;      // how strongly the hole bends the page around it (the Einstein radius squared, in shadow radii)
 const float GRAIN = 0.05;
 
@@ -156,9 +159,9 @@ float bandTone(vec2 p, vec4 band, float wisps, vec3 shape) {
 
     float tone;
     if (above > 0.0) {
-        tone = pow(clamp(1.0 - above / max(band.z * reach, 1.0), 0.0, 1.0), 0.7);
+        tone = pow(clamp(1.0 - above / max(band.z * reach, 1.0), 0.0, 1.0), HAZE_ABOVE);
     } else {
-        tone = pow(clamp(1.0 - below / max(band.w * reach, 1.0), 0.0, 1.0), 1.32);
+        tone = pow(clamp(1.0 - below / max(band.w * reach, 1.0), 0.0, 1.0), HAZE_BELOW);
     }
 
     vec2 toPointer = (p - uPointer.xy) / 170.0;
@@ -233,7 +236,7 @@ float discLight(vec2 onScreen, vec2 centre, float shadow) {
     // the swallow is under way that part has fallen in, so the shadow is dark.
     if (length(d) < 1.0) glow *= 1.0 - smoothstep(0.1, 0.35, s);
     float flare = 1.0 + 0.6 * sin(3.1415927 * s);
-    return max(glow, photonRing(d, shadow / uCell) * flare);
+    return max(glow, photonRing(d, shadow / uCell) * flare * uAppear);
 }
 
 float sceneTone(vec2 q) {
@@ -397,6 +400,7 @@ uniform float uTime;     // seconds
 uniform float uSpin;     // extra seconds on the disc's clock, given by the pointer over the hole
 uniform float uImage;    // 0: the light that comes straight to us. 1: the light that went around the hole.
 uniform float uTexel;    // size of one pixel of the disc's picture, in CSS pixels
+uniform float uAppear;   // the disc fades in when the site first loads: 0 not there yet .. 1 fully there
 
 varying vec2 vSpot;      // where this pixel is on the ribbon, in standard deviations along and across it
 varying float vBright;   // brightness of the strand at this point
@@ -509,7 +513,7 @@ void main() {
     float shift = sqrt(1.0 - 2.0 / radius) / (lorentz * (1.0 - speed * dot(along, toViewer)));
     float beam = mix(1.0, shift * shift * shift, BEAMING);
 
-    float brightness = aOrbit.z * beam * flare * dimming;
+    float brightness = aOrbit.z * beam * flare * dimming * uAppear;
 
     // The image that went around the hole is fainter, except behind the
     // hole, where both images line up.
@@ -823,6 +827,9 @@ interface Hole {
 
 const MAX_PIXEL_RATIO = 2;
 const INTRO_MS = 1800;     // dots grow out of the plate when the site first loads
+const APPEAR_DELAY_MS = 150; // the disc starts to fade in this long after the first frame
+const APPEAR_MS = 1600;    // and takes this long
+const APPEAR_SPIN = 9;     // at first its gas turns this many times faster than normal
 const SWALLOW_MS = 1100;   // the black hole covers the screen
 const SWALLOW_SWITCH = 0.75;  // the page changes this far into the swallow, so the post is ready when the screen is covered
 const POST_BAR_MS = 250;   // the bar of the post appears on the paper while the screen is still being covered
@@ -835,7 +842,7 @@ const NEW_PAGE_WAIT_MS = 1500;  // longest wait for a new page before the screen
 const HOVER_SPEED = 6;       // the disc spins this many times faster with the pointer on it
 const REST_FRAME_MS = 30;   // at rest the picture is redrawn about 30 times a second
 const STRIP_FADE = 2.2;     // fade below the bar of a post, as a multiple of the bar's height
-const HOME_REACH = 1.05;    // on the home page the haze reaches about its full length,
+const HOME_REACH = 0.5;     // on the home page the haze reaches about half of the way to the edge of the screen,
 const HOME_WISPS = -1.6;    // and the wisps change that by this much (thicker wisps make it shorter there)
 const STRIP_REACH = 0.62;   // under the bar of a post it reaches less far on average,
 const STRIP_WISPS = 1.6;    // the wisps change that by this much,
@@ -1014,10 +1021,10 @@ export function Halftone() {
         };
         const dots = uniformsOf(program, [
             'uSize', 'uRatio', 'uTime', 'uCell', 'uBand', 'uHole', 'uSwallow',
-            'uPostBar', 'uPointer', 'uWisps', 'uStripWisps', 'uSplats', 'uHaze', 'uDiscDetail',
+            'uPostBar', 'uPointer', 'uWisps', 'uStripWisps', 'uSplats', 'uHaze', 'uDiscDetail', 'uAppear',
         ]);
         const disc = uniformsOf(splatProgram, [
-            'uSize', 'uCell', 'uHole', 'uSwallow', 'uTime', 'uSpin', 'uImage', 'uTexel',
+            'uSize', 'uCell', 'uHole', 'uSwallow', 'uTime', 'uSpin', 'uImage', 'uTexel', 'uAppear',
         ]);
         const haze = uniformsOf(hazeProgram, ['uSize', 'uTime']);
 
@@ -1345,7 +1352,13 @@ export function Halftone() {
                 fadeDown: band.fadeDown * intro * bar,
             };
 
-            const hole = placeHole(shownBand, layout, width, height);
+            // The hole is placed by the full haze, not the one still growing in,
+            // so it is at its final place and size from the first frame.
+            const hole = placeHole({ ...shownBand, fadeUp: band.fadeUp }, layout, width, height);
+
+            // When the site first loads the disc fades in while its gas whirls
+            // fast and slows down to its normal speed, as if it ignites.
+            const appear = reducedMotion ? 1 : ease(clamp01((now - startTime - APPEAR_DELAY_MS) / APPEAR_MS));
 
             pointer.x = mix(pointer.x, pointerTarget.x, 0.14);
             pointer.y = mix(pointer.y, pointerTarget.y, 0.14);
@@ -1360,6 +1373,7 @@ export function Halftone() {
             const overHole = pointer.strength * clamp01(1 - (fromHole - hole.radius) / (hole.radius * 2.6));
             hover = mix(hover, overHole, 0.12);
             spin += dt * hover * (HOVER_SPEED - 1);
+            spin += dt * APPEAR_SPIN * (1 - appear) * (1 - appear);
 
             // Skip the drawing when the picture would be the same as last time.
             const hazeIsOnScreen = shownBand.bottom + shownBand.fadeDown > 0;
@@ -1447,6 +1461,7 @@ export function Halftone() {
                 gl.viewport(0, 0, Math.max(1, Math.round(splatWidth * discDetail)), Math.max(1, Math.round(splatHeight * discDetail)));
                 gl.useProgram(splatProgram);
                 gl.uniform1f(disc.uTexel, 1 / (SPLAT_RESOLUTION * discDetail));
+                gl.uniform1f(disc.uAppear, appear);
                 gl.uniform2f(disc.uSize, width, height);
                 gl.uniform1f(disc.uCell, cell);
                 gl.uniform3f(disc.uHole, hole.x, hole.y, hole.radius);
@@ -1503,6 +1518,7 @@ export function Halftone() {
             gl.uniform3f(dots.uStripWisps, STRIP_REACH, STRIP_WISPS, STRIP_LONGEST);
             gl.uniform1i(dots.uSplats, 0);
             gl.uniform1f(dots.uDiscDetail, discDetail);
+            gl.uniform1f(dots.uAppear, appear);
             gl.uniform1i(dots.uHaze, 1);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
 
