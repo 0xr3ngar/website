@@ -46,6 +46,7 @@ uniform vec4 uPostBar;   // the bar of a post that is opening: top, bottom, fade
 uniform vec3 uPointer;   // x, y, strength
 uniform float uHover;    // the pointer is over the hole: 0 far away .. 1 on it
 uniform float uSpin;     // extra seconds on the disc's clock, given by the pointer over the hole
+uniform vec4 uFollow[5]; // the beads chasing the cursor: x, y, size 0..1, unused
 
 const vec3 SLATE = vec3(0.227, 0.251, 0.306);  // #3A404E, paper at the top
 const vec3 CREAM = vec3(0.886, 0.847, 0.780);  // #E2D8C7, the only ink
@@ -326,6 +327,22 @@ float sceneTone(vec2 q) {
 }
 // ── End of the black hole ──
 
+// The beads chasing the cursor, printed as grid dots. Each bead lights the
+// cell it is over, with a little bleed into its neighbours, and each bead
+// further down the tail is smaller.
+//   f: x, y, size 0..1, unused
+float followBoost(vec2 p) {
+    float total = 0.0;
+    for (int i = 0; i < 5; i++) {
+        vec4 f = uFollow[i];
+        float size = f.z * (1.0 - float(i) * 0.18);
+        vec2 d = p - f.xy;
+        float dist2 = dot(d, d);
+        total += size * exp(-dist2 / (uCell * uCell * 2.56));
+    }
+    return min(total, 1.0);
+}
+
 float dotRadius(float tone) {
     float radius = sqrt(tone / 3.1415927);
     return radius * (1.0 + 0.29 * smoothstep(0.55, 1.0, tone));
@@ -342,6 +359,19 @@ void main() {
     vec2 centerOnScreen = vec2(c * cellCenter.x + s * cellCenter.y, -s * cellCenter.x + c * cellCenter.y) * uCell;
 
     float tone = clamp(sceneTone(centerOnScreen), 0.0, 1.0);
+
+    // The beads chasing the cursor. On the dark paper they light the dots
+    // up, on the cream plate they dim them. They only live while the screen
+    // is not being swallowed.
+    float fxGate = 1.0 - smoothstep(0.0, 0.3, uSwallow);
+    if (fxGate > 0.001) {
+        float plateMask = smoothstep(uBand.x - 3.0, uBand.x + 3.0, centerOnScreen.y)
+            * (1.0 - smoothstep(uBand.y - 3.0, uBand.y + 3.0, centerOnScreen.y));
+        float fx = followBoost(centerOnScreen) * fxGate;
+        tone += fx * mix(1.2 * (1.0 - tone), -0.5 * tone, plateMask);
+        tone = clamp(tone, 0.0, 1.0);
+    }
+
     float radius = dotRadius(tone);
     float soft = 0.75 / (uCell * uRatio);
     float ink = 1.0 - smoothstep(radius - soft, radius + soft, length(grid - cellCenter));
@@ -531,6 +561,7 @@ export function Halftone() {
         const uPointer = gl.getUniformLocation(program, 'uPointer');
         const uHover = gl.getUniformLocation(program, 'uHover');
         const uSpin = gl.getUniformLocation(program, 'uSpin');
+        const uFollow = gl.getUniformLocation(program, 'uFollow');
 
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -716,10 +747,26 @@ export function Halftone() {
         let spin = 0;
         let lastTime = 0;
 
+        // The beads that chase the cursor. Each eases toward it with its
+        // own lag, so they trail behind like a little comet, and they
+        // dissolve when the cursor rests.
+        const FOLLOWER_LAG_MS = [40, 80, 130, 190, 260];
+        const followers = FOLLOWER_LAG_MS.map(() => ({ x: 0, y: 0 }));
+        let followStrength = 0;
+        let lastPointerMove = 0;
+
         const onPointerMove = (event: PointerEvent) => {
             pointerTarget.x = event.clientX;
             pointerTarget.y = event.clientY;
             pointerTarget.strength = 1;
+            lastPointerMove = performance.now();
+            // A fresh cursor: the beads start where it is, not at the corner.
+            if (followStrength < 0.01) {
+                followers.forEach((bead) => {
+                    bead.x = event.clientX;
+                    bead.y = event.clientY;
+                });
+            }
         };
         const onPointerLeave = () => {
             pointerTarget.strength = 0;
@@ -871,10 +918,20 @@ export function Halftone() {
             hover = mix(hover, overHole, 0.12);
             spin += dt * hover * 8;
 
+            // The beads chase the cursor and dissolve when it rests.
+            const isChasing = pointerTarget.strength > 0 && now - lastPointerMove < 700;
+            followStrength = mix(followStrength, isChasing ? 1 : 0, 1 - Math.exp(-(dt * 1000) / 250));
+            FOLLOWER_LAG_MS.forEach((lag, i) => {
+                const bead = followers[i];
+                const k = 1 - Math.exp(-(dt * 1000) / lag);
+                bead.x += (pointerTarget.x - bead.x) * k;
+                bead.y += (pointerTarget.y - bead.y) * k;
+            });
+
             // Skip the drawing when the picture would be the same as last time.
             const hazeIsOnScreen = shownBand.bottom + shownBand.fadeDown > 0;
             const isMoving = !reducedMotion && (hazeIsOnScreen || step !== 'rest');
-            const drawn = `${pixelWidth} ${pixelHeight} ${shownBand.top} ${shownBand.bottom} ${shownBand.fadeUp} ${shownBand.fadeDown} ${swallow} ${postBarAmount} ${hover.toFixed(3)} ${spin.toFixed(2)}`;
+            const drawn = `${pixelWidth} ${pixelHeight} ${shownBand.top} ${shownBand.bottom} ${shownBand.fadeUp} ${shownBand.fadeDown} ${swallow} ${postBarAmount} ${hover.toFixed(3)} ${spin.toFixed(2)} ${followStrength.toFixed(2)}`;
             if (!isMoving && drawn === lastDrawn) return;
 
             // At rest only the slow haze and the disc move. Every second
@@ -895,6 +952,11 @@ export function Halftone() {
             else gl.uniform4f(uPostBar, 0, 0, 0, 0);
             gl.uniform1f(uHover, hover);
             gl.uniform1f(uSpin, spin);
+            const followData = new Float32Array(20);
+            followers.forEach((f, i) => {
+                followData.set([f.x, f.y, followStrength * (1 - i * 0.18), 0], i * 4);
+            });
+            gl.uniform4fv(uFollow, followData);
             gl.uniform3f(uPointer, pointer.x, pointer.y, pointer.strength);
             gl.drawArrays(gl.TRIANGLES, 0, 3);
 
