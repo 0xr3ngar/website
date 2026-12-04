@@ -278,7 +278,7 @@ body:has(.screen) {
 .name {
   grid-column: 1 / -1;
   font-family: var(--font-display);
-  font-size: min(17.6vw, 36vh);
+  font-size: min(14.5vw, 30vh);
   font-weight: 800;
   white-space: nowrap;
   line-height: 0.82;
@@ -391,7 +391,7 @@ body:has(.screen) {
 
 .list-title {
   font-family: var(--font-display);
-  font-size: min(clamp(3.4rem, 11vw, 6rem), 16vh);
+  font-size: min(clamp(2.9rem, 9vw, 5rem), 13vh);
   font-weight: 800;
   line-height: 0.88;
   letter-spacing: -0.005em;
@@ -443,7 +443,7 @@ body:has(.screen) {
 .entry-title {
   margin-top: 0.35rem;
   font-family: var(--font-display);
-  font-size: clamp(1.9rem, 5vw, 2.6rem);
+  font-size: clamp(1.6rem, 4.2vw, 2.2rem);
   font-weight: 800;
   line-height: 1;
 }
@@ -526,7 +526,7 @@ body:has(.screen) {
 
 .page-title {
   font-family: var(--font-display);
-  font-size: clamp(3.4rem, 11vw, 6rem);
+  font-size: clamp(2.9rem, 9vw, 5rem);
   font-weight: 800;
   line-height: 0.88;
   letter-spacing: -0.005em;
@@ -872,7 +872,7 @@ body:has(.screen) {
   }
 
   .name {
-    font-size: min(38vw, 19vh);
+    font-size: min(31vw, 16vh);
     line-height: 0.86;
     padding-bottom: 0.1em;
   }
@@ -919,7 +919,7 @@ body:has(.screen) {
   }
 
   .list-title {
-    font-size: 12vh;
+    font-size: 10vh;
   }
 
   .entries {
