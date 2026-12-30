@@ -1,15 +1,12 @@
 {
   "name": "bogdan-nikolov-portfolio",
-  "main": "./dist/server/serve-cloudflare.js",
-  "compatibility_date": "2025-11-17",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-01-01",
   "routes": [
     { "pattern": "bnn.dev", "custom_domain": true },
     { "pattern": "www.bnn.dev", "custom_domain": true }
   ],
   "assets": {
-    "binding": "ASSETS",
-    "directory": "./dist/public",
+    "directory": "./dist",
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page"
   }
