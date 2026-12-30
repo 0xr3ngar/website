@@ -2,15 +2,6 @@
 
 Personal website and blog of Bogdan Nikolov. Built as a zero-dependency static site with Bun and deployed on Cloudflare Workers.
 
-## Commands
-
-```bash
-bun run dev
-bun run build
-bun test
-bun run deploy
-```
-
 ## Writing a Post
 
 Add a Markdown file in `writings/<slug>.md`:
