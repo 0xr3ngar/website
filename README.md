@@ -1,42 +1,29 @@
 # bnn.dev
 
-Personal website where I share ideas, findings, and things I'm working on.
+Personal website and blog of Bogdan Nikolov. Built as a zero-dependency static site with Bun and deployed on Cloudflare Workers.
 
-Built with [Waku](https://waku.gg/) and deployed to Cloudflare Workers.
-
-## Development
+## Commands
 
 ```bash
-bun install
 bun run dev
-```
-
-## Deploy
-
-```bash
 bun run build
-bun run cf-deploy
+bun test
+bun run deploy
 ```
 
-## Adding New Blog Posts
+## Writing a Post
 
-1. **Create a markdown file** in the `writings/` folder with frontmatter:
-   ```markdown
-   ---
-   title: "My New Post"
-   date: "February 1, 2026"
-   readTime: "5 min read"
-   excerpt: "Brief description..."
-   tags: ["Tag1", "Tag2"]
-   ---
+Add a Markdown file in `writings/<slug>.md`:
 
-   Your content here...
-   ```
+```markdown
+---
+title: "Post Title"
+date: "2026-12-30"
+excerpt: "Short summary."
+tags: ["Systems", "Security"]
+---
 
-2. **Sitemap is generated automatically** — just run the build:
-   ```bash
-   bun run build
-   ```
-   (or `bun run generate-sitemap` to update only the sitemap)
+Content here...
+```
 
-   The script scans all `.md` files in `writings/` and updates `public/sitemap.xml`.
+`readTime` is calculated automatically when omitted, and `draft: true` keeps a post out of production builds (`INCLUDE_DRAFTS=1 bun run build` includes drafts).
