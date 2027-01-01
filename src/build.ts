@@ -30,8 +30,16 @@ const posts: CompiledPost[] = [];
 for await (const file of new Bun.Glob('*.md').scan('writings')) {
   const { frontmatter, body } = parseFrontmatter(await Bun.file(join('writings', file)).text());
   if (frontmatter.draft && process.env.INCLUDE_DRAFTS !== '1') continue;
+  const slug = file.slice(0, -3);
   const { html, headings } = renderMarkdown(body, imageSizes);
-  posts.push({ slug: file.slice(0, -3), html, headings, ...frontmatter });
+  const customOg = `/og/${slug}.png`;
+  posts.push({
+    slug,
+    html,
+    headings,
+    ...(imageSizes.has(customOg) ? { ogImage: customOg } : {}),
+    ...frontmatter,
+  });
 }
 posts.sort((a, b) => Temporal.PlainDate.compare(b.date, a.date) || a.slug.localeCompare(b.slug));
 

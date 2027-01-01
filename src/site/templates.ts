@@ -14,7 +14,7 @@ export const SITE = {
   description:
     'Personal website and blog of Bogdan Nikolov. Software engineer sharing notes on systems, security, and life.',
   github: 'https://github.com/0xr3ngar',
-  ogImage: '/og.jpg',
+  ogImage: '/og.png',
   lang: 'en',
 } as const;
 
@@ -39,6 +39,7 @@ export interface CompiledPost extends PostFrontmatter {
   slug: string;
   html: string;
   headings: Heading[];
+  ogImage?: string;
 }
 
 export interface EntryAssets {
@@ -52,6 +53,8 @@ interface PageMeta {
   description: string;
   path: string;
   ogType: 'website' | 'article';
+  ogImage?: string;
+  ogImageAlt?: string;
   publishedIso?: string;
   tags?: string[];
   noIndex?: boolean;
@@ -69,7 +72,8 @@ const escapeXml = (str: string) =>
 function renderDocument(meta: PageMeta, bodyHtml: string, assets: EntryAssets): string {
   const fullTitle = meta.title.includes(SITE.name) ? meta.title : `${meta.title} | ${SITE.name}`;
   const canonical = meta.path === '/' ? `${SITE.url}/` : `${SITE.url}${meta.path}`;
-  const ogImage = `${SITE.url}${SITE.ogImage}`;
+  const ogImage = `${SITE.url}${meta.ogImage ?? SITE.ogImage}`;
+  const ogImageAlt = meta.ogImageAlt ?? `${SITE.author} | ${SITE.tagline}`;
 
   const articleTags =
     meta.ogType === 'article' && meta.publishedIso
@@ -88,13 +92,13 @@ function renderDocument(meta: PageMeta, bodyHtml: string, assets: EntryAssets): 
   <meta property="og:image" content="${Bun.escapeHTML(ogImage)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${Bun.escapeHTML(`${SITE.author} — ${SITE.tagline}`)}">
+  <meta property="og:image:alt" content="${Bun.escapeHTML(ogImageAlt)}">
   ${articleTags}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${Bun.escapeHTML(fullTitle)}">
   <meta name="twitter:description" content="${Bun.escapeHTML(meta.description)}">
   <meta name="twitter:image" content="${Bun.escapeHTML(ogImage)}">
-  <meta name="twitter:image:alt" content="${Bun.escapeHTML(`${SITE.author} — ${SITE.tagline}`)}">
+  <meta name="twitter:image:alt" content="${Bun.escapeHTML(ogImageAlt)}">
   <script type="application/ld+json">${safeJsonLd(meta.jsonLd)}</script>`;
 
   return `<!DOCTYPE html>
@@ -227,6 +231,7 @@ export function renderPostPage(post: CompiledPost, assets: EntryAssets): string 
   </main>`;
 
   const iso = post.date.toString();
+  const postOgImage = post.ogImage ?? SITE.ogImage;
 
   return renderDocument(
     {
@@ -234,6 +239,8 @@ export function renderPostPage(post: CompiledPost, assets: EntryAssets): string 
       description: post.excerpt || SITE.description,
       path: `/blog/${post.slug}`,
       ogType: 'article',
+      ogImage: postOgImage,
+      ogImageAlt: `${post.title} | ${SITE.name}`,
       publishedIso: `${iso}T00:00:00.000Z`,
       tags: post.tags,
       jsonLd: {
@@ -247,7 +254,7 @@ export function renderPostPage(post: CompiledPost, assets: EntryAssets): string 
         ...(post.updated ? { dateModified: `${post.updated.toString()}T00:00:00.000Z` } : {}),
         description: post.excerpt || SITE.description,
         url: `${SITE.url}/blog/${post.slug}`,
-        image: `${SITE.url}${SITE.ogImage}`,
+        image: `${SITE.url}${postOgImage}`,
         ...(post.tags.length > 0 ? { keywords: post.tags.join(', ') } : {}),
       },
     },

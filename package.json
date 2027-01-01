@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "bun run build && bunx wrangler@4.61.0 dev",
     "build": "bun src/build.ts",
+    "og": "bun src/og.ts",
     "test": "bun test",
     "deploy": "bun run build && bunx wrangler@4.61.0 deploy"
   }
