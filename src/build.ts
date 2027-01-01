@@ -4,6 +4,7 @@ import { join, relative } from 'node:path';
 import { parseFrontmatter } from './md/frontmatter.ts';
 import { renderMarkdown, type ImageSize } from './md/parser.ts';
 import {
+  SITE,
   renderHeaders,
   renderHomePage,
   renderNotFoundPage,
@@ -17,8 +18,12 @@ import {
   type CompiledPost,
 } from './site/templates.ts';
 
-const sha256 = (s: string) => new Bun.CryptoHasher('sha256').update(s).digest('base64');
+const sha256 = (s: string | Uint8Array) => new Bun.CryptoHasher('sha256').update(s).digest('base64');
+const sha256Hex = (s: Uint8Array) => new Bun.CryptoHasher('sha256').update(s).digest('hex');
 const toRel = (from: string, to: string) => relative(from, to).replace(/\\/g, '/');
+
+const ogBytes = await Bun.file(join('public', SITE.ogImage.slice(1))).bytes();
+const ogImageHref = `${SITE.ogImage}?v=${sha256Hex(ogBytes).slice(0, 8)}`;
 
 const imageSizes = new Map<string, ImageSize>();
 for await (const rel of new Bun.Glob('**/*.{png,jpg,jpeg,webp,avif,gif}').scan('public')) {
@@ -30,16 +35,8 @@ const posts: CompiledPost[] = [];
 for await (const file of new Bun.Glob('*.md').scan('writings')) {
   const { frontmatter, body } = parseFrontmatter(await Bun.file(join('writings', file)).text());
   if (frontmatter.draft && process.env.INCLUDE_DRAFTS !== '1') continue;
-  const slug = file.slice(0, -3);
   const { html, headings } = renderMarkdown(body, imageSizes);
-  const customOg = `/og/${slug}.png`;
-  posts.push({
-    slug,
-    html,
-    headings,
-    ...(imageSizes.has(customOg) ? { ogImage: customOg } : {}),
-    ...frontmatter,
-  });
+  posts.push({ slug: file.slice(0, -3), html, headings, ...frontmatter });
 }
 posts.sort((a, b) => Temporal.PlainDate.compare(b.date, a.date) || a.slug.localeCompare(b.slug));
 
@@ -54,7 +51,7 @@ const pages = [
   {
     stagePath: join(stage, 'index.html'),
     distPath: join('dist', 'index.html'),
-    html: renderHomePage(posts, { cssHref: toRel(stage, css), faviconHref: toRel(stage, favicon) }),
+    html: renderHomePage(posts, { cssHref: toRel(stage, css), faviconHref: toRel(stage, favicon), ogImageHref }),
   },
   {
     stagePath: join(stage, '404.html'),
@@ -70,6 +67,7 @@ const pages = [
         cssHref: toRel(dir, css),
         faviconHref: toRel(dir, favicon),
         jsHref: toRel(dir, js),
+        ogImageHref,
       }),
     };
   }),

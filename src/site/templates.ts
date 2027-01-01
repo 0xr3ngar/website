@@ -14,7 +14,7 @@ export const SITE = {
   description:
     'Personal website and blog of Bogdan Nikolov. Software engineer sharing notes on systems, security, and life.',
   github: 'https://github.com/0xr3ngar',
-  ogImage: '/og.png',
+  ogImage: '/og.jpg',
   lang: 'en',
 } as const;
 
@@ -39,13 +39,13 @@ export interface CompiledPost extends PostFrontmatter {
   slug: string;
   html: string;
   headings: Heading[];
-  ogImage?: string;
 }
 
 export interface EntryAssets {
   cssHref: string;
   faviconHref: string;
   jsHref?: string;
+  ogImageHref?: string;
 }
 
 interface PageMeta {
@@ -72,7 +72,7 @@ const escapeXml = (str: string) =>
 function renderDocument(meta: PageMeta, bodyHtml: string, assets: EntryAssets): string {
   const fullTitle = meta.title.includes(SITE.name) ? meta.title : `${meta.title} | ${SITE.name}`;
   const canonical = meta.path === '/' ? `${SITE.url}/` : `${SITE.url}${meta.path}`;
-  const ogImage = `${SITE.url}${meta.ogImage ?? SITE.ogImage}`;
+  const ogImage = `${SITE.url}${meta.ogImage ?? assets.ogImageHref ?? SITE.ogImage}`;
   const ogImageAlt = meta.ogImageAlt ?? `${SITE.author} | ${SITE.tagline}`;
 
   const articleTags =
@@ -184,7 +184,7 @@ export function renderHomePage(posts: CompiledPost[], assets: EntryAssets): stri
       },
     },
     body,
-    { cssHref: assets.cssHref, faviconHref: assets.faviconHref },
+    { cssHref: assets.cssHref, faviconHref: assets.faviconHref, ogImageHref: assets.ogImageHref },
   );
 }
 
@@ -231,7 +231,7 @@ export function renderPostPage(post: CompiledPost, assets: EntryAssets): string 
   </main>`;
 
   const iso = post.date.toString();
-  const postOgImage = post.ogImage ?? SITE.ogImage;
+  const postOgImage = assets.ogImageHref ?? SITE.ogImage;
 
   return renderDocument(
     {
@@ -282,7 +282,7 @@ export function renderNotFoundPage(assets: EntryAssets): string {
       jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Page not found' },
     },
     body,
-    { cssHref: assets.cssHref, faviconHref: assets.faviconHref },
+    { cssHref: assets.cssHref, faviconHref: assets.faviconHref, ogImageHref: assets.ogImageHref },
   );
 }
 
