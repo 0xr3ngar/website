@@ -402,24 +402,33 @@ p, blockquote, li { text-wrap: pretty; }
 .copy-button:is([data-copied], [data-failed]) + .tip { display: block; }
 
 @scope (.prose) {
-  :scope { font-size: clamp(1rem, 0.96rem + 0.2vw, 1.075rem); line-height: 1.75; }
+  :scope { font-size: clamp(1rem, 0.96rem + 0.2vw, 1.075rem); line-height: 1.78; color: color-mix(in oklab, var(--ink) 88%, var(--muted)); }
   section { outline: none; }
-  p { margin-block-end: 1.4rem; }
+  p { margin-block-end: 1.5rem; }
+  strong { color: var(--ink); font-weight: 650; }
+  em { color: color-mix(in oklab, var(--ink) 86%, var(--accent)); }
 
   h2, h3, h4 {
     position: relative;
     font-weight: 700;
     letter-spacing: -0.02em;
     line-height: 1.25;
-    margin-block: 2.5rem 0.85rem;
+    color: var(--ink);
+    margin-block: 2.75rem 1rem;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 0.35rem;
   }
 
-  h2 { font-size: 1.3rem; }
-  h3 { font-size: 1.1rem; }
+  section + section > h2 {
+    margin-block-start: 3.5rem;
+    padding-block-start: 2.25rem;
+    border-block-start: var(--hairline) solid var(--border);
+  }
+
+  h2 { font-size: 1.35rem; }
+  h3 { font-size: 1.08rem; color: var(--accent); margin-block: 2.25rem 0.75rem; }
 
   .copy-anchor .tip { inset-inline: calc(100% + 0.4rem) auto; }
 
@@ -435,25 +444,51 @@ p, blockquote, li { text-wrap: pretty; }
 
   blockquote {
     border-inline-start: 2px solid var(--accent);
-    padding-inline-start: 1.15rem;
-    margin-block: 1.65rem;
+    background: color-mix(in oklab, var(--accent) 4.5%, var(--surface));
+    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: 1.05rem 1.3rem;
+    margin-block: 2rem;
     font-style: italic;
-    color: var(--muted);
+    color: color-mix(in oklab, var(--ink) 78%, var(--muted));
     & > p:last-child { margin-block-end: 0; }
+    & strong { color: var(--accent); font-style: normal; }
   }
 
-  ul, ol { margin-block: 1.35rem; padding-inline-start: 1.5rem; }
-  li { margin-block-end: 0.45rem; &::marker { color: var(--muted); } }
-  .task-list { list-style: none; padding-inline-start: 0.25rem; }
-  .task-item { display: flex; align-items: baseline; gap: 0.55rem; }
+  ul, ol { margin-block: 1.5rem; padding-inline-start: 1.45rem; }
+  li { margin-block-end: 0.65rem; &::marker { color: var(--accent); } }
+
+  .task-list {
+    list-style: none;
+    margin-block: 1.75rem;
+    padding: 1.1rem 1.25rem;
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: 0 0 0 1px var(--ring);
+  }
+
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    margin-block-end: 0.65rem;
+    &:last-child { margin-block-end: 0; }
+    & input[type='checkbox'] {
+      margin-block-start: 0.35rem;
+      inline-size: 0.95rem;
+      block-size: 0.95rem;
+      flex-shrink: 0;
+      accent-color: var(--mint);
+    }
+  }
 
   pre, code { font-family: var(--mono); }
 
   :not(pre) > code {
     font-size: 0.85em;
+    color: var(--accent);
     background: var(--surface);
     box-shadow: 0 0 0 1px var(--ring);
-    padding: 0.1rem 0.38rem;
+    padding: 0.12rem 0.42rem;
     border-radius: 5px;
   }
 
@@ -494,7 +529,7 @@ p, blockquote, li { text-wrap: pretty; }
   }
 
   figure { margin-block: 2rem; & img { margin-inline: auto; } & figcaption { margin-block-start: 0.65rem; text-align: center; font-size: 0.85rem; color: var(--muted); } }
-  hr { border: 0; border-block-start: var(--hairline) solid var(--border); margin-block: 2.75rem; }
+  hr { border: 0; inline-size: 4.5rem; block-size: 2px; margin: 3rem auto; border-radius: 99px; background: color-mix(in oklab, var(--accent) 45%, var(--border)); }
 
   .table-wrapper {
     margin-block: 1.75rem;
