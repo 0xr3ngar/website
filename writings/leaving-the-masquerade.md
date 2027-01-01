@@ -1,7 +1,7 @@
 ---
 title: "Leaving the masquerade"
 date: "January 1, 2027"
-excerpt: "Why a year that looked successful on paper felt like a failure, the masks I wore in 2026, and what I am changing in 2027."
+excerpt: "A rant, an essay, and a public bookmark for 2027."
 tags: ["Life", "Faith", "Engineering"]
 ---
 
