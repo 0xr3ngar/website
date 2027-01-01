@@ -11,9 +11,9 @@ import {
   renderRedirects,
   renderRobots,
   renderRss,
-  renderRssXsl,
+  renderRssCss,
   renderSitemap,
-  renderSitemapXsl,
+  renderSitemapCss,
   type CompiledPost,
 } from './site/templates.ts';
 
@@ -89,9 +89,9 @@ try {
 await Promise.all([
   cp('public', 'dist', { recursive: true }),
   Bun.write('dist/sitemap.xml', renderSitemap(posts)),
-  Bun.write('dist/sitemap.xsl', renderSitemapXsl()),
+  Bun.write('dist/sitemap.css', renderSitemapCss()),
   Bun.write('dist/rss.xml', renderRss(posts)),
-  Bun.write('dist/rss.xsl', renderRssXsl()),
+  Bun.write('dist/rss.css', renderRssCss()),
   Bun.write('dist/robots.txt', renderRobots()),
   Bun.write('dist/_redirects', renderRedirects()),
   Bun.write('dist/_headers', renderHeaders({ styleHashes: [...styleHashes], scriptHashes: [...scriptHashes] })),
