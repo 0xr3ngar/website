@@ -303,6 +303,7 @@ export function renderSitemap(posts: CompiledPost[]): string {
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries}
 </urlset>
@@ -325,6 +326,7 @@ export function renderRss(posts: CompiledPost[]): string {
   const lastBuild = posts[0] ? formatDateRfc822(posts[0].date) : new Date().toUTCString();
 
   return `<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="/rss.xsl"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>${escapeXml(SITE.author)} (${SITE.name})</title>
@@ -336,6 +338,108 @@ export function renderRss(posts: CompiledPost[]): string {
 ${items}
   </channel>
 </rss>
+`;
+}
+
+const XSL_BASE_CSS = `:root{color-scheme:dark;--bg:#101010;--surface:#1c1c1c;--border:#282828;--ink:#ededed;--muted:#9a9a9a;--subtle:#828282;--accent:#ffc799}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-font-smoothing:antialiased}.shell{width:min(100%,46rem);margin:0 auto;padding:clamp(3rem,8vh,5.5rem) clamp(1.25rem,4vw,2.5rem) 4rem}header{padding-bottom:1.5rem;border-bottom:1px solid var(--border);margin-bottom:1.75rem}h1{margin:0;font-size:1.5rem;font-weight:650;letter-spacing:-.025em}.tagline{margin:.45rem 0 0;font-size:.9375rem;color:var(--muted)}.notice{margin:1.25rem 0 0;padding:.85rem 1rem;background:var(--surface);border:1px solid var(--border);border-left:2px solid var(--accent);border-radius:0 8px 8px 0;font-size:.875rem;color:var(--muted)}.notice strong{color:var(--ink)}a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}.back{display:inline-block;margin-bottom:1rem;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--subtle)}.back:hover{color:var(--accent)}ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:.25rem}.item a{display:block;padding:.75rem .9rem;margin:0 -.9rem;border-radius:8px;color:inherit}.item a:hover{background:rgba(255,255,255,.04);text-decoration:none}.item a:hover .title{color:var(--accent)}.row{display:flex;align-items:baseline;justify-content:space-between;gap:1rem}.title{font-weight:500;color:var(--ink)}.date{flex-shrink:0;font-size:.8125rem;color:var(--subtle);font-variant-numeric:tabular-nums}.desc{display:block;margin-top:.25rem;font-size:.875rem;color:var(--muted)}table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:.65rem .75rem;text-align:left;border-bottom:1px solid var(--border)}th{font-size:.72rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}td.num{color:var(--subtle);font-variant-numeric:tabular-nums;white-space:nowrap}`;
+
+export function renderRssXsl(): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+  <xsl:output method="html" encoding="UTF-8" indent="yes"/>
+  <xsl:template match="/">
+    <html lang="${SITE.lang}">
+      <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width,initial-scale=1"/>
+        <meta name="color-scheme" content="dark"/>
+        <title>RSS Feed | <xsl:value-of select="/rss/channel/title"/></title>
+        <style>${XSL_BASE_CSS}</style>
+      </head>
+      <body>
+        <div class="shell">
+          <header>
+            <a class="back" href="/">Back to ${escapeXml(SITE.name)}</a>
+            <h1><xsl:value-of select="/rss/channel/title"/></h1>
+            <p class="tagline"><xsl:value-of select="/rss/channel/description"/></p>
+            <p class="notice"><strong>This is an RSS feed.</strong> Copy the URL from your browser's address bar and paste it into your RSS reader to subscribe.</p>
+          </header>
+          <main>
+            <ol>
+              <xsl:for-each select="/rss/channel/item">
+                <li class="item">
+                  <a>
+                    <xsl:attribute name="href"><xsl:value-of select="link"/></xsl:attribute>
+                    <span class="row">
+                      <span class="title"><xsl:value-of select="title"/></span>
+                      <span class="date"><xsl:value-of select="substring(pubDate, 1, 16)"/></span>
+                    </span>
+                    <xsl:if test="description != ''">
+                      <span class="desc"><xsl:value-of select="description"/></span>
+                    </xsl:if>
+                  </a>
+                </li>
+              </xsl:for-each>
+            </ol>
+          </main>
+        </div>
+      </body>
+    </html>
+  </xsl:template>
+</xsl:stylesheet>
+`;
+}
+
+export function renderSitemapXsl(): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform" xmlns:sm="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <xsl:output method="html" encoding="UTF-8" indent="yes"/>
+  <xsl:template match="/">
+    <html lang="${SITE.lang}">
+      <head>
+        <meta charset="utf-8"/>
+        <meta name="viewport" content="width=device-width,initial-scale=1"/>
+        <meta name="color-scheme" content="dark"/>
+        <title>Sitemap | ${escapeXml(SITE.name)}</title>
+        <style>${XSL_BASE_CSS}</style>
+      </head>
+      <body>
+        <div class="shell">
+          <header>
+            <a class="back" href="/">Back to ${escapeXml(SITE.name)}</a>
+            <h1>Sitemap</h1>
+            <p class="tagline">XML sitemap for ${escapeXml(SITE.name)} (<xsl:value-of select="count(sm:urlset/sm:url)"/> URLs).</p>
+          </header>
+          <main>
+            <table>
+              <thead>
+                <tr>
+                  <th>URL</th>
+                  <th>Last Modified</th>
+                  <th>Priority</th>
+                </tr>
+              </thead>
+              <tbody>
+                <xsl:for-each select="sm:urlset/sm:url">
+                  <tr>
+                    <td>
+                      <a>
+                        <xsl:attribute name="href"><xsl:value-of select="sm:loc"/></xsl:attribute>
+                        <xsl:value-of select="sm:loc"/>
+                      </a>
+                    </td>
+                    <td class="num"><xsl:value-of select="sm:lastmod"/></td>
+                    <td class="num"><xsl:value-of select="sm:priority"/></td>
+                  </tr>
+                </xsl:for-each>
+              </tbody>
+            </table>
+          </main>
+        </div>
+      </body>
+    </html>
+  </xsl:template>
+</xsl:stylesheet>
 `;
 }
 
@@ -371,5 +475,10 @@ export function renderHeaders(hashes: { styleHashes: string[]; scriptHashes: str
 
 /*.xml
   ! Content-Security-Policy
+  Content-Type: application/xml; charset=utf-8
+
+/*.xsl
+  ! Content-Security-Policy
+  Content-Type: application/xml; charset=utf-8
 `;
 }
